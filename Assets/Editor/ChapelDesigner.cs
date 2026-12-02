@@ -244,6 +244,16 @@ public static class ChapelDesigner
         }
     }
 
+    static void StylePad(GameObject pad)
+    {
+        pad.transform.localScale = new Vector3(1.0f, 0.02f, 1.0f);
+        var ta = pad.GetComponent<TeleportAnchor>();
+        if (ta != null) { ta.idleColor = C("#2b2529"); ta.aimedColor = C("#e8dcc4"); }
+        var r = pad.GetComponent<Renderer>();
+        if (r != null) { r.sharedMaterial = frameDark; }
+        EditorUtility.SetDirty(pad);
+    }
+
     static void BuildGame(Transform root, GameObject fabric, GameObject snap, Light altarSpot, Transform figs, GameObject padSrc)
     {
         var game = new GameObject("RitualGame").transform; game.SetParent(root, false);
@@ -259,8 +269,8 @@ public static class ChapelDesigner
         // тумби
         var pos = new Dictionary<string, Vector3>
         {
-            { "Spool", new Vector3(-1.45f, 0f, 3.4f) },
-            { "Needle", new Vector3(1.45f, 0f, 4.0f) },
+            { "Spool", new Vector3(1.45f, 0f, 4.6f) },
+            { "Needle", new Vector3(1.45f, 0f, 3.9f) },
             { "Fabric", new Vector3(-1.45f, 0f, 4.6f) },
         };
         foreach (var kv in pos)
@@ -300,13 +310,20 @@ public static class ChapelDesigner
             P(PrimitiveType.Cylinder, "SlotMarker_" + kv.Key, new Vector3(kv.Value.x, 1.285f, kv.Value.z), new Vector3(0.24f, 0.003f, 0.24f), slotGlow, game, false);
         }
 
-        // додаткові точки телепортації: до котушки й на платформу вівтаря
+        // одна точка телепортації - на платформі перед вівтарем
         if (padSrc != null)
         {
-            var padSpool = Object.Instantiate(padSrc); padSpool.name = "TeleportPadSpool";
-            padSpool.transform.SetParent(game, true); padSpool.transform.position = new Vector3(-0.9f, 0.02f, 3.5f);
-            var padAltar = Object.Instantiate(padSrc); padAltar.name = "TeleportPadAltar";
-            padAltar.transform.SetParent(game, true); padAltar.transform.position = new Vector3(0f, 0.42f, 6.2f);
+            var pad2 = GameObject.Find("TeleportPad2"); if (pad2 != null) Object.DestroyImmediate(pad2);
+            padSrc.transform.position = new Vector3(0f, 0.42f, 6.2f);
+            StylePad(padSrc);
+            var pl = new GameObject("TeleportLabel"); pl.transform.SetParent(game, false);
+            pl.transform.position = new Vector3(0f, 1.15f, 6.2f);
+            pl.transform.rotation = Quaternion.identity;
+            var ptm = pl.AddComponent<TextMesh>();
+            ptm.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            pl.GetComponent<MeshRenderer>().sharedMaterial = ptm.font.material;
+            ptm.fontSize = 80; ptm.characterSize = 0.028f; ptm.anchor = TextAnchor.MiddleCenter; ptm.alignment = TextAlignment.Center;
+            ptm.color = C("#e8dcc4"); ptm.text = "LOOK AT THE CIRCLE\nPRESS  T  TO TELEPORT";
         }
 
         // нитка, яка з'являється, коли сорочку зшито

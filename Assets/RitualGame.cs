@@ -22,6 +22,9 @@ public class RitualGame : MonoBehaviour
 
     void Update()
     {
+        // F9 - тестова клавіша: покласти всі предмети на вівтар одразу
+        if (Input.GetKeyDown(KeyCode.F9)) foreach (var s in slots) if (s != null) s.ForceFill();
+
         int n = 0;
         foreach (var s in slots) if (s != null && s.Occupied) n++;
 

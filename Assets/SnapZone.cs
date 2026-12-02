@@ -28,6 +28,12 @@ public class SnapZone : MonoBehaviour
         }
     }
 
+    // тестова функція: миттєво поставити очікуваний предмет у зону
+    public void ForceFill()
+    {
+        if (current == null && wanted != null) Take(wanted);
+    }
+
     public bool Occupied { get { return current != null; } }
 
     Transform Point()

@@ -11,12 +11,26 @@ public class GazeTeleport : MonoBehaviour
     void Update()
     {
         if (rig == null) return;
+
+        // F8 - тестова клавіша: телепорт на першу точку в сцені
+        if (Input.GetKeyDown(KeyCode.F8))
+        {
+            TeleportAnchor any = FindFirstObjectByType<TeleportAnchor>();
+            if (any != null) Teleport(any.transform.position);
+        }
+
         Transform eye = rig.centerEyeAnchor;
         TeleportAnchor hitAnchor = null;
-        RaycastHit hit;
-        if (Physics.Raycast(eye.position, eye.forward, out hit, maxDistance,
-                            ~0, QueryTriggerInteraction.Collide))
-            hitAnchor = hit.collider.GetComponentInParent<TeleportAnchor>();
+        // промінь проходить крізь тригери (предмети, слоти), блокують тільки тверді об'єкти
+        RaycastHit[] hits = Physics.RaycastAll(eye.position, eye.forward, maxDistance,
+                                               ~0, QueryTriggerInteraction.Collide);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        foreach (var h in hits)
+        {
+            TeleportAnchor ta = h.collider.GetComponentInParent<TeleportAnchor>();
+            if (ta != null) { hitAnchor = ta; break; }
+            if (!h.collider.isTrigger) break;
+        }
 
         if (hitAnchor != aimed)
         {

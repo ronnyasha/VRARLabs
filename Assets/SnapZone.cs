@@ -1,21 +1,19 @@
 using UnityEngine;
 using Oculus.Interaction;
 
-// Snap Zone: місце на вівтарі, куди предмет "вставляється",
-// коли гравець відпускає його поруч із зоною.
 [RequireComponent(typeof(Collider))]
 public class SnapZone : MonoBehaviour
 {
-    public string requiredName = "";     // якщо задано - приймає тільки предмет з такою назвою
-    public float pullRadius = 0.3f;      // відстань, з якої відпущений предмет "притягується" до зони
-    public Transform snapPoint;          // куди ставити предмет (якщо порожньо - центр зони)
-    public string label = "";            // підпис над зоною (що сюди класти)
+    public string requiredName = "";
+    public float pullRadius = 0.3f;
+    public Transform snapPoint;
+    public string label = "";
 
     Transform labelObj;
 
-    private Grabbable current;           // предмет, який зараз стоїть у зоні
+    private Grabbable current;
     private Rigidbody currentRb;
-    private Grabbable wanted;            // предмет, який ця зона чекає (за requiredName)
+    private Grabbable wanted;
 
     void Reset()
     {
@@ -32,7 +30,6 @@ public class SnapZone : MonoBehaviour
         }
     }
 
-    // Маленький світлий диск на столі й підпис над ним - щоб було видно, що куди класти
     void BuildMarker()
     {
         Shader sh = Shader.Find("Universal Render Pipeline/Unlit");
@@ -90,20 +87,19 @@ public class SnapZone : MonoBehaviour
 
         Grabbable grabbable = other.GetComponentInParent<Grabbable>();
         if (grabbable == null) return;
-        if (requiredName != "" && grabbable.name != requiredName) return;   // не той предмет
-        if (grabbable.SelectingPointsCount > 0) return;   // ще в руці гравця
+        if (requiredName != "" && grabbable.name != requiredName) return;
+        if (grabbable.SelectingPointsCount > 0) return;
 
         Take(grabbable);
     }
 
     void Update()
     {
-        if (labelObj != null && Camera.main != null)   // підпис завжди повернутий до гравця
+        if (labelObj != null && Camera.main != null)
             labelObj.rotation = Quaternion.LookRotation(labelObj.position - Camera.main.transform.position);
 
         if (current == null)
         {
-            // страховка: якщо відпущений предмет лежить поруч із зоною - беремо його теж
             if (wanted != null && wanted.SelectingPointsCount == 0 &&
                 Vector3.Distance(wanted.transform.position, Point().position) < pullRadius)
                 Take(wanted);
@@ -112,7 +108,6 @@ public class SnapZone : MonoBehaviour
 
         if (current.SelectingPointsCount > 0)
         {
-            // гравець знову взяв предмет - відпускаємо його з зони
             if (currentRb != null) currentRb.useGravity = true;
             Debug.Log("Предмет " + current.name + " забрали з Snap Zone " + name);
             current = null;

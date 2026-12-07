@@ -7,7 +7,7 @@ public class GazeTeleport : MonoBehaviour
     public float maxDistance = 15f;
     TeleportAnchor aimed;
     float timer;
-    Transform cursor;   // маленька точка-курсор там, куди дивиться гравець
+    Transform cursor;
 
     void Start()
     {
@@ -34,7 +34,6 @@ public class GazeTeleport : MonoBehaviour
         if (hasHit)
             hitAnchor = hit.collider.GetComponentInParent<TeleportAnchor>();
 
-        // курсор: точка на поверхні, куди дивимось (однакового розміру на екрані)
         if (cursor != null)
         {
             cursor.gameObject.SetActive(hasHit);
@@ -69,7 +68,6 @@ public class GazeTeleport : MonoBehaviour
     void Teleport(Vector3 target)
     {
         Vector3 offset = rig.centerEyeAnchor.position - rig.transform.position;
-        // висота камери береться з точки телепортації (щоб можна було піднятися на платформу вівтаря)
         rig.transform.position = new Vector3(target.x - offset.x,
             target.y - 0.02f, target.z - offset.z);
         Debug.Log("Телепорт у точку " + target);

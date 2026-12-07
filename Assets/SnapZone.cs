@@ -9,6 +9,9 @@ public class SnapZone : MonoBehaviour
     public string requiredName = "";     // якщо задано - приймає тільки предмет з такою назвою
     public float pullRadius = 0.3f;      // відстань, з якої відпущений предмет "притягується" до зони
     public Transform snapPoint;          // куди ставити предмет (якщо порожньо - центр зони)
+    public string label = "";            // підпис над зоною (що сюди класти)
+
+    Transform labelObj;
 
     private Grabbable current;           // предмет, який зараз стоїть у зоні
     private Rigidbody currentRb;
@@ -21,11 +24,44 @@ public class SnapZone : MonoBehaviour
 
     void Start()
     {
+        BuildMarker();
         if (requiredName != "")
         {
             GameObject g = GameObject.Find(requiredName);
             if (g != null) wanted = g.GetComponent<Grabbable>();
         }
+    }
+
+    // Маленький світлий диск на столі й підпис над ним - щоб було видно, що куди класти
+    void BuildMarker()
+    {
+        Shader sh = Shader.Find("Universal Render Pipeline/Unlit");
+        if (sh == null) sh = Shader.Find("Sprites/Default");
+
+        GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        disc.name = "ZoneMarker";
+        Destroy(disc.GetComponent<Collider>());
+        disc.transform.SetParent(transform, false);
+        disc.transform.localPosition = new Vector3(0f, -0.195f, 0f);
+        disc.transform.localScale = new Vector3(0.3f, 0.003f, 0.3f);
+        Material m = new Material(sh);
+        m.color = new Color(0.91f, 0.86f, 0.77f);
+        disc.GetComponent<Renderer>().material = m;
+
+        if (label == "") return;
+        GameObject t = new GameObject("ZoneLabel");
+        t.transform.SetParent(transform, false);
+        t.transform.localPosition = new Vector3(0f, 0.3f, 0f);
+        TextMesh tm = t.AddComponent<TextMesh>();
+        tm.text = label;
+        tm.fontSize = 64;
+        tm.characterSize = 0.02f;
+        tm.anchor = TextAnchor.MiddleCenter;
+        tm.color = Color.white;
+        Font f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        tm.font = f;
+        t.GetComponent<MeshRenderer>().material = f.material;
+        labelObj = t.transform;
     }
 
     public bool Occupied { get { return current != null; } }
@@ -62,6 +98,9 @@ public class SnapZone : MonoBehaviour
 
     void Update()
     {
+        if (labelObj != null && Camera.main != null)   // підпис завжди повернутий до гравця
+            labelObj.rotation = Quaternion.LookRotation(labelObj.position - Camera.main.transform.position);
+
         if (current == null)
         {
             // страховка: якщо відпущений предмет лежить поруч із зоною - беремо його теж

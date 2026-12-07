@@ -7,6 +7,21 @@ public class GazeTeleport : MonoBehaviour
     public float maxDistance = 15f;
     TeleportAnchor aimed;
     float timer;
+    Transform cursor;   // маленька точка-курсор там, куди дивиться гравець
+
+    void Start()
+    {
+        GameObject dot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        dot.name = "GazeCursor";
+        Destroy(dot.GetComponent<Collider>());
+        Shader sh = Shader.Find("Universal Render Pipeline/Unlit");
+        if (sh == null) sh = Shader.Find("Sprites/Default");
+        Material m = new Material(sh);
+        m.color = Color.white;
+        dot.GetComponent<Renderer>().material = m;
+        cursor = dot.transform;
+        cursor.gameObject.SetActive(false);
+    }
 
     void Update()
     {
@@ -14,9 +29,21 @@ public class GazeTeleport : MonoBehaviour
         Transform eye = rig.centerEyeAnchor;
         TeleportAnchor hitAnchor = null;
         RaycastHit hit;
-        if (Physics.Raycast(eye.position, eye.forward, out hit, maxDistance,
-                            ~0, QueryTriggerInteraction.Collide))
+        bool hasHit = Physics.Raycast(eye.position, eye.forward, out hit, maxDistance,
+                                      ~0, QueryTriggerInteraction.Collide);
+        if (hasHit)
             hitAnchor = hit.collider.GetComponentInParent<TeleportAnchor>();
+
+        // курсор: точка на поверхні, куди дивимось (однакового розміру на екрані)
+        if (cursor != null)
+        {
+            cursor.gameObject.SetActive(hasHit);
+            if (hasHit)
+            {
+                cursor.position = hit.point + hit.normal * 0.005f;
+                cursor.localScale = Vector3.one * (hit.distance * 0.012f);
+            }
+        }
 
         if (hitAnchor != aimed)
         {
